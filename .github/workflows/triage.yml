@@ -6,13 +6,19 @@ on:
     types: [opened, labeled]
   pull_request_target:
     types: [opened, reopened, edited, synchronize]
+  push:
+    branches: [main]
 
 jobs:
   gate:
-    if: github.event_name == 'issues' || github.event.action != 'synchronize'
+    if: github.event_name == 'issues' || (github.event_name == 'pull_request_target' && github.event.action != 'synchronize')
     permissions: { issues: write, pull-requests: write }
     uses: ajchemist/.github/.github/workflows/approved-gate.yml@v1
   ai-coauthors:
     if: github.event_name == 'pull_request_target'
     permissions: { pull-requests: write }
+    uses: ajchemist/.github/.github/workflows/ai-coauthors.yml@v1
+  ai-coauthors-push:
+    if: github.event_name == 'push'
+    permissions: { contents: read }
     uses: ajchemist/.github/.github/workflows/ai-coauthors.yml@v1
